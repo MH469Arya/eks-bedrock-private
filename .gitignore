@@ -10,3 +10,5 @@ terraform.tfvars
 
 # Saved plan files from "terraform plan -out=tfplan"
 tfplan
+
+.venv/
