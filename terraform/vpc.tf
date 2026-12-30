@@ -19,8 +19,4 @@ module "vpc" {
   enable_dns_hostnames = true
   enable_dns_support   = true
 
-  tags = {
-    Project   = "eks-bedrock-private"
-    ManagedBy = "terraform"
-  }
 }
