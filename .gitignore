@@ -1,0 +1,12 @@
+# Folder where terraform init downloads providers and modules (hundreds of MB)
+.terraform/
+
+# State files: Terraform's record of what exists in AWS. Can contain secrets.
+*.tfstate
+*.tfstate.*
+
+# Your personal variable values (your IP address, etc.)
+terraform.tfvars
+
+# Saved plan files from "terraform plan -out=tfplan"
+tfplan
