@@ -1,0 +1,13 @@
+# Stable internal address for the pods. ClusterIP = reachable only inside the cluster.
+apiVersion: v1
+kind: Service
+metadata:
+  name: bedrock-api
+  namespace: genai
+spec:
+  type: ClusterIP
+  selector:
+    app: bedrock-api
+  ports:
+    - port: 80
+      targetPort: 8080
