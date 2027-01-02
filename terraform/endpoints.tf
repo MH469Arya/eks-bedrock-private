@@ -1,5 +1,27 @@
+# terraform/endpoints.tf
 # Private entry points to AWS services. Traffic to these services stays on
 # AWS's network, so the VPC needs no internet or NAT gateway.
+
+# Only the app's IAM role may use the Bedrock endpoint, and only to invoke models
+data "aws_iam_policy_document" "bedrock_endpoint" {
+  statement {
+    sid       = "AllowInvokeFromAppRoleOnly"
+    effect    = "Allow"
+    actions   = ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"]
+    resources = ["*"]
+
+    principals {
+      type        = "AWS"
+      identifiers = ["*"]
+    }
+
+    condition {
+      test     = "ArnEquals"
+      variable = "aws:PrincipalArn"
+      values   = [aws_iam_role.app.arn]
+    }
+  }
+}
 
 module "vpc_endpoints" {
   source  = "terraform-aws-modules/vpc/aws//modules/vpc-endpoints"
@@ -72,6 +94,7 @@ module "vpc_endpoints" {
       service             = "bedrock-runtime"
       subnet_ids          = module.vpc.private_subnets
       private_dns_enabled = true
+      policy              = data.aws_iam_policy_document.bedrock_endpoint.json
       tags                = { Name = "eks-bedrock-bedrock-runtime" }
     }
   }

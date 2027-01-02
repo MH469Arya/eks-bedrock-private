@@ -29,6 +29,9 @@ spec:
               value: us-east-1
             - name: BEDROCK_MODEL_ID
               value: amazon.nova-micro-v1:0
+            # Use the regional STS endpoint (covered by our VPC endpoint), not the global one
+            - name: AWS_STS_REGIONAL_ENDPOINTS
+              value: regional
           resources:
             requests: { cpu: 100m, memory: 128Mi }
             limits: { memory: 256Mi }

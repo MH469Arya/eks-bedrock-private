@@ -36,6 +36,21 @@ data "aws_iam_policy_document" "app_bedrock" {
       "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-micro-v1:0",
     ]
   }
+
+  # Defence in depth: if these credentials are ever stolen, they are useless
+  # outside the VPC, because Bedrock calls must arrive through our endpoint
+  statement {
+    sid       = "DenyBedrockOutsideVpcEndpoint"
+    effect    = "Deny"
+    actions   = ["bedrock:*"]
+    resources = ["*"]
+
+    condition {
+      test     = "StringNotEquals"
+      variable = "aws:SourceVpce"
+      values   = [module.vpc_endpoints.endpoints["bedrock_runtime"].id]
+    }
+  }
 }
 
 resource "aws_iam_role_policy" "app_bedrock" {

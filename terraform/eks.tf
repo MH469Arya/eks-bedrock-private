@@ -14,6 +14,9 @@ module "eks" {
   # Whoever runs terraform apply becomes cluster admin
   enable_cluster_creator_admin_permissions = true
 
+  # Pod Identity replaces IRSA, so no OIDC provider is needed
+  enable_irsa = false
+
   vpc_id     = module.vpc.vpc_id
   subnet_ids = module.vpc.private_subnets
 
