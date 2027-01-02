@@ -1,0 +1,11 @@
+# Accepted findings, each with a compensating control.
+
+# AWS-0040: EKS API endpoint has public access.
+# Restricted to admin_cidrs (my IP only); credentials are still required.
+# In a company this would be private-only, reached via VPN or a bastion host.
+AWS-0040
+
+# AWS-0104: node security group allows egress to 0.0.0.0/0 (EKS module default rule).
+# The VPC has no internet gateway and no NAT gateway, so there is no route to the internet.
+# Pod egress is further restricted by the default-deny NetworkPolicy.
+AWS-0104
