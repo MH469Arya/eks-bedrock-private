@@ -27,11 +27,12 @@ spec:
           env:
             - name: AWS_REGION
               value: us-east-1
+            # boto3 reads AWS_DEFAULT_REGION (not AWS_REGION) when no region is passed in code.
+            # Without it, STS falls back to the global endpoint, which has no PrivateLink path.
+            - name: AWS_DEFAULT_REGION
+              value: us-east-1
             - name: BEDROCK_MODEL_ID
               value: amazon.nova-micro-v1:0
-            # Use the regional STS endpoint (covered by our VPC endpoint), not the global one
-            - name: AWS_STS_REGIONAL_ENDPOINTS
-              value: regional
           resources:
             requests: { cpu: 100m, memory: 128Mi }
             limits: { memory: 256Mi }
