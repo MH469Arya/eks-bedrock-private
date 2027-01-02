@@ -12,6 +12,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # Apply the latest Alpine security patches
 RUN apk upgrade --no-cache
 
+# Remove pip and its bundled installer from the runtime image:
+# the app never installs packages at runtime, and pip's bundled copies of
+# urllib3 / msgpack / setuptools were the only HIGH findings in the image scan
+RUN pip uninstall -y pip && rm -rf /usr/local/lib/python3.13/ensurepip
+
 # Run as a normal user, not root
 RUN adduser -D -H -u 10001 -s /sbin/nologin app
 
