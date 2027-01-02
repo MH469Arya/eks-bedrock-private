@@ -1,0 +1,56 @@
+# Zero trust inside the namespace: deny everything, then allow only what the app needs.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: genai
+spec:
+  podSelector: {} # every pod in the namespace
+  policyTypes: ["Ingress", "Egress"]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: bedrock-api
+  namespace: genai
+spec:
+  podSelector:
+    matchLabels:
+      app: bedrock-api
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    # Only traffic from inside the VPC, only to the app port
+    - from:
+        - ipBlock:
+            cidr: 10.20.0.0/16
+      ports:
+        - port: 8080
+          protocol: TCP
+  egress:
+    # DNS lookups to CoreDNS
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    # HTTPS to the VPC endpoints (Bedrock, STS), nothing else
+    - to:
+        - ipBlock:
+            cidr: 10.20.0.0/16
+      ports:
+        - port: 443
+          protocol: TCP
+    # EKS Pod Identity agent (a link-local address on every node)
+    - to:
+        - ipBlock:
+            cidr: 169.254.170.23/32
+      ports:
+        - port: 80
+          protocol: TCP
